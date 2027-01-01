@@ -35,15 +35,15 @@ func GetRemoteWordlists() ([]WordlistMetadata, error) {
 		if err != nil {
 			return nil, fmt.Errorf("failed to get url: %w", err)
 		}
-		defer resp.Body.Close()
-
 		type data struct {
 			Data []WordlistMetadata `json:"data"`
 		}
 
 		var jsond data
-		if err := json.NewDecoder(resp.Body).Decode(&jsond); err != nil {
-			return nil, fmt.Errorf("failed to unmarshal response: %w", err)
+		decodeErr := json.NewDecoder(resp.Body).Decode(&jsond)
+		_ = resp.Body.Close()
+		if decodeErr != nil {
+			return nil, fmt.Errorf("failed to unmarshal response: %w", decodeErr)
 		}
 
 		for _, v := range jsond.Data {
